@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #4F46E5;
+            letter-spacing: -0.5px;
+        }
+
+        .logout-btn {
+            padding: 10px 24px;
+            background: #4F46E5;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+        }
+
+        .logout-btn:hover {
+            background: #4338CA;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .container h2 {
+            color: white;
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            margin-bottom: 40px;
+        }
+
+        th, td {
+            padding: 18px 20px;
+            text-align: left;
+        }
+
+        th {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            color: #374151;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        tr:nth-child(even) {
+            background: #F9FAFB;
+        }
+
+        tr:hover {
+            background: #F3F4F6;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            margin-right: 8px;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-edit:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #DC2626, #B91C1C);
+            color: white;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #B91C1C, #991B1B);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #1F2937;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #6B7280;
+            margin-bottom: 24px;
+            font-size: 1rem;
+        }
+
+        .card .btn {
+            display: inline-block;
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .card .btn:hover {
+            background: linear-gradient(135deg, #4338CA, #6D28D9);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        /* ===== MODAL BACKGROUND ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+        }
+
+        /* ===== MODAL BOX ===== */
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: popupFade 0.3s ease;
+        }
+
+        .close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            cursor: pointer;
+            font-size: 24px;
+            color: #6B7280;
+            transition: all 0.3s ease;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close:hover {
+            background: #F3F4F6;
+            color: #DC2626;
+        }
+
+        .modal-content h3 {
+            color: #1F2937;
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        .modal-content label {
+            display: block;
+            margin-bottom: 8px;
+            margin-top: 16px;
+            font-weight: 500;
+            color: #374151;
+            font-size: 0.95rem;
+        }
+
+        .modal-content input,
+        .modal-content select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            background: #F9FAFB;
+        }
+
+        .modal-content input:focus,
+        .modal-content select:focus {
+            outline: none;
+            border-color: #4F46E5;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .modal-content input[readonly] {
+            background: #E5E7EB;
+            cursor: not-allowed;
+        }
+
+        .modal-content button {
+            margin-top: 24px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .modal-content .btn-edit {
+            background: linear-gradient(135deg, #10B981, #059669);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            margin-right: 12px;
+        }
+
+        .modal-content .btn-delete {
+            background: #6B7280;
+            box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+        }
+
+        .modal-content .btn-delete:hover {
+            background: #4B5563;
+        }
+
+        @keyframes popupFade {
+            from { 
+                transform: scale(0.9); 
+                opacity: 0; 
+            }
+            to { 
+                transform: scale(1); 
+                opacity: 1; 
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 20px;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .header h1 {
+                font-size: 1.35rem;
+            }
+
+            .logout-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .container {
+                padding: 0 16px;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 32px 24px;
+            }
+
+            .modal-content {
+                padding: 32px 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            th, td {
+                padding: 10px 8px;
+                font-size: 0.8rem;
+            }
+
+            .btn-edit,
+            .btn-delete {
+                padding: 6px 12px;
+                font-size: 0.75rem;
+                display: block;
+                margin: 4px 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>Manage Students</h1>
+    <a href="/admin/dashboard" class="logout-btn">Back</a>
+</header>
+
+<div class="container">
+
+    <h2>All Students</h2>
+
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Roll No</th>
+            <th>Class</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for s in students %}
+        <tr>
+            <td>{{ s.name }}</td>
+            <td>{{ s.roll_no }}</td>
+            <td>{{ s.section }}</td>
+            <td>
+                <button class="btn-edit"
+                    onclick="openStudentModal(
+                        '{{ s._id }}',
+                        '{{ s.name }}',
+                        '{{ s.roll_no }}',
+                        '{{ s.section }}'
+                    )">
+                    Edit
+                </button>
+
+                <form method="POST" action="/admin/delete-student" style="display:inline;">
+                    <input type="hidden" name="student_id" value="{{ s._id }}">
+                    <button type="submit" class="btn-delete"
+                        onclick="return confirm('Delete this student?')">
+                        Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="card">
+        <h2>Add Student</h2>
+        <p>Add new student</p>
+        <a href="/admin/add-student" class="btn">Go</a>
+    </div>
+
+</div>
+
+<!-- ===== EDIT STUDENT MODAL ===== -->
+<div id="studentModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeStudentModal()">✖</span>
+        <h3>Edit Student</h3>
+
+        <form method="POST" action="/admin/update-student">
+
+            <!-- hidden MongoDB id -->
+            <input type="hidden" name="student_id" id="student_id">
+
+            <label>Roll No</label>
+            <input type="text" id="roll_no" name="roll_no" readonly>
+
+            <label>Full Name</label>
+            <input type="text" id="name" name="name" required>
+
+            <label>Class</label>
+            <select id="section" name="section" required>
+                <option value="Bscit">B.Sc.IT</option>
+                <option value="Bsccs">B.Sc.CS</option>
+                <option value="Bcom">B.Com</option>
+                <option value="Bbi">B.B.I</option>
+            </select>
+
+            <div>
+                <button type="submit" class="btn-edit">Save</button>
+                <button type="button" class="btn-delete" onclick="closeStudentModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openStudentModal(id, name, roll, section) {
+    document.getElementById('student_id').value = id;
+    document.getElementById('name').value = name;
+    document.getElementById('roll_no').value = roll;
+    document.getElementById('section').value = section;
+    document.getElementById('studentModal').style.display = 'flex';
+}
+
+function closeStudentModal() {
+    document.getElementById('studentModal').style.display = 'none';
+}
+</script>
+
+</body>
+</html>

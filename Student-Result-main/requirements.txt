@@ -1,0 +1,7 @@
+flask
+pymongo
+dnspython
+Werkzeug
+Jinja2
+pandas
+openpyxl
